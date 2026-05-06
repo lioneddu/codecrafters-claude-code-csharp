@@ -47,29 +47,53 @@ var readTool = ChatTool.CreateFunctionTool(
     );
 
 var options = new ChatCompletionOptions() { Tools = { readTool } };
+ChatMessage[] messages = [new UserChatMessage(prompt)];
 
-ChatCompletion response = client.CompleteChat(
-    [new UserChatMessage(prompt)],
-    options: options
-);
+while (true) {
 
-if(response.ToolCalls.Count > 0) {
-    foreach (var call in response.ToolCalls) {
-		if (call != null && call.FunctionName.Equals("Read") && call.FunctionArguments != null) {
-			var obj = JsonNode.Parse(call?.FunctionArguments).AsObject();
-            string filePath = obj["file_path"].ToString();
-            string fileContent = File.ReadAllText(filePath);
-            Console.WriteLine(fileContent);
-        }
+
+    ChatCompletion response = client.CompleteChat(
+        messages,
+        options: options
+    );
+
+
+    if (response.ToolCalls.Count > 0) {
+
+        foreach (var call in response.ToolCalls) {
+			response = _ExecuteTool(response, call);
+			ChatMessage.CreateToolMessage(toolCallId: call.Id, content: response);
+		}
+	}
+    else if (response.Content == null || response.Content.Count == 0) {
+        throw new Exception("No choices in response");
+    }
+    else if (response.Content.Count == 1) {
+        Console.WriteLine(response.Content[0].Text);
     }
 }
-else if (response.Content == null || response.Content.Count == 0)
+
+string _ReadTool(BinaryData? functionArguments)
 {
-    throw new Exception("No choices in response");
+	if (functionArguments != null) {
+		var obj = JsonNode.Parse(functionArguments).AsObject();
+		string filePath = obj["file_path"].ToString();
+		string fileContent = File.ReadAllText(filePath);
+        return fileContent;
+	}
 }
-else if (response.Content.Count == 1) {
-    Console.WriteLine(response.Content[0].Text);
-}
+
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.Error.WriteLine("Logs from your program will appear here!");
 
+ChatCompletion _ExecuteTool(ChatCompletion response, ChatToolCall call)
+{
+	string toolResponse = string.Empty;
+	switch (call.FunctionName) {
+		case "Read":
+			response = _ReadTool(call.FunctionArguments);
+			break;
+	}
+
+	return response;
+}
