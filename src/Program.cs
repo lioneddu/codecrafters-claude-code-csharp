@@ -1,6 +1,7 @@
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 
 if (args.Length < 2 || args[0] != "-p") {
@@ -64,7 +65,24 @@ var writeTool = ChatTool.CreateFunctionTool(
 			"""u8.ToArray())
 		);
 
-var options = new ChatCompletionOptions() { Tools = { readTool, writeTool } };
+var bashTool = ChatTool.CreateFunctionTool(
+		functionName: "Bash",
+		functionDescription: "Execute a shell command",
+		functionParameters: BinaryData.FromBytes("""
+			{
+				"type":"object",
+				"properties":{
+					"command":{
+						"type":"string",
+						"description":"The command to execute"
+					}
+				},
+				"required":["command"]
+			}
+			"""u8.ToArray())
+	);
+
+var options = new ChatCompletionOptions() { Tools = { readTool, writeTool, bashTool } };
 List<ChatMessage> messages = new() { new UserChatMessage(prompt) };
 
 ChatCompletion response = client.CompleteChat(
@@ -113,9 +131,41 @@ string _ExecuteTool(ChatToolCall call)
 		case "Write":
 			toolResponse = _WriteTool(call.FunctionArguments);
 			break;
+		case "Bash":
+			toolResponse = _BashTool(call.FunctionArguments);
+			break;
 	}
 
 	return toolResponse;
+}
+
+string _BashTool(BinaryData functionArguments)
+{
+	if (functionArguments != null) {
+		var obj = JsonNode.Parse(functionArguments).AsObject();
+		string command = obj["command"].ToString();
+
+		using (Process process = new()) {
+			process.StartInfo.FileName = "apt";
+			process.StartInfo.Arguments = command;
+			process.StartInfo.UseShellExecute = false;
+			process.StartInfo.CreateNoWindow = true;
+			process.StartInfo.RedirectStandardOutput = true;
+			process.Start();
+
+			// Synchronously read the standard output of the spawned process.
+			StreamReader reader = process.StandardOutput;
+			string output = reader.ReadToEnd();
+
+			StreamReader errorReader = process.StandardError;
+			string error = errorReader.ReadToEnd();
+
+			process.WaitForExit();
+			return string.IsNullOrEmpty(error) ? output : error;
+		}
+	}
+
+	return string.Empty;
 }
 
 string _WriteTool(BinaryData functionArguments)
