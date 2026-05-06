@@ -54,9 +54,12 @@ ChatCompletion response = client.CompleteChat(
 );
 
 if(response.ToolCalls.Count > 0) {
+    Console.WriteLine("ToolCalls");
     foreach (var call in response.ToolCalls) {
-        if (call != null && call.FunctionName.Equals("Read") && call.FunctionArguments != null) {
-            var obj = JsonNode.Parse(call?.FunctionArguments).AsObject();
+		Console.WriteLine("ToolCalls call: " + call);
+		if (call != null && call.FunctionName.Equals("Read") && call.FunctionArguments != null) {
+			Console.WriteLine("Read");
+			var obj = JsonNode.Parse(call?.FunctionArguments).AsObject();
             Console.WriteLine(obj["properties"]);
         }
     }
@@ -73,5 +76,3 @@ if (response.Content.Count == 1) {
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.Error.WriteLine("Logs from your program will appear here!");
 
-// TODO: Uncomment the line below to pass the first stage
-Console.Write(response.Content[0].Text);
