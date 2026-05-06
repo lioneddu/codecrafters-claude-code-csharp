@@ -1,6 +1,7 @@
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
+using System.Text.Json.Nodes;
 
 if (args.Length < 2 || args[0] != "-p")
 {
@@ -52,7 +53,15 @@ ChatCompletion response = client.CompleteChat(
     options: options
 );
 
-if (response.Content == null || response.Content.Count == 0)
+if(response.ToolCalls.Count > 0) {
+    foreach (var call in response.ToolCalls) {
+        if (call != null && call.FunctionName.Equals("Read") && call.FunctionArguments != null) {
+            var obj = JsonNode.Parse(call?.FunctionArguments).AsObject();
+            Console.WriteLine(obj["properties"]);
+        }
+    }
+}
+else if (response.Content == null || response.Content.Count == 0)
 {
     throw new Exception("No choices in response");
 }
