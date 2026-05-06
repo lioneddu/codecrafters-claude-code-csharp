@@ -43,7 +43,28 @@ var readTool = ChatTool.CreateFunctionTool(
         """u8.ToArray())
 	);
 
-var options = new ChatCompletionOptions() { Tools = { readTool } };
+var writeTool = ChatTool.CreateFunctionTool(
+		functionName: "Write",
+		functionDescription: "Write content to a file",
+		functionParameters: BinaryData.FromBytes("""
+			{
+				"type":"object",
+				"properties":{
+					"file_path":{
+						"type":"string",
+						"description":"The path of the file to write to"
+					},
+					"content":{
+						"type":"string",
+						"description":"The content to write to the file"
+					}
+				},
+				"required":["file_path", "content"]
+			}
+			"""u8.ToArray())
+		);
+
+var options = new ChatCompletionOptions() { Tools = { readTool, writeTool } };
 List<ChatMessage> messages = new() { new UserChatMessage(prompt) };
 
 ChatCompletion response = client.CompleteChat(
@@ -89,7 +110,21 @@ string _ExecuteTool(ChatToolCall call)
 		case "Read":
 			toolResponse = _ReadTool(call.FunctionArguments);
 			break;
+		case "Write":
+			toolResponse = _WriteTool(call.FunctionArguments);
+			break;
 	}
 
 	return toolResponse;
+}
+
+string _WriteTool(BinaryData functionArguments)
+{
+	if (functionArguments != null) {
+		var obj = JsonNode.Parse(functionArguments).AsObject();
+		string filePath = obj["file_path"].ToString();
+		string content = obj["content"].ToString();
+		File.WriteAllText(filePath, content);
+	}
+	return string.Empty;
 }
