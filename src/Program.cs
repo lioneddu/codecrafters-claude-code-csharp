@@ -67,9 +67,7 @@ else if (response.Content == null || response.Content.Count == 0)
 {
     throw new Exception("No choices in response");
 }
-
-if (response.Content.Count == 1) {
-    Console.WriteLine(response.Content);
+else if (response.Content.Count == 1) {
     Console.WriteLine(response.Content[0].Text);
 }
 // You can use print statements as follows for debugging, they'll be visible when running tests.
