@@ -61,7 +61,7 @@ while (response.ToolCalls != null && response.ToolCalls.Count > 0) {
 		messages.Add(toolMessage);
 	}
 
-	client.CompleteChat();
+	response = client.CompleteChat(messages, options);
 }
 
 if (response.Content == null || response.Content.Count == 0) {
