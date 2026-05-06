@@ -41,7 +41,7 @@ var readTool = ChatTool.CreateFunctionTool(
                     }
             },
             "required":["file_path"]
-        }" +
+        }
         """u8.ToArray())
     );
 
