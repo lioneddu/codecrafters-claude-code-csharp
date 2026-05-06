@@ -146,9 +146,8 @@ string _BashTool(BinaryData functionArguments)
 		string command = obj["command"].ToString();
 		
 		using (Process process = new()) {
-			process.StartInfo.WorkingDirectory = @"C:\Windows\System32";
-			process.StartInfo.FileName = "cmd.exe";
-			process.StartInfo.Arguments = $"/C {command}";
+			process.StartInfo.FileName = "bash"; // we are in linux environment
+			process.StartInfo.Arguments = $"-c \"{command}\"";
 			process.StartInfo.UseShellExecute = false;
 			process.StartInfo.CreateNoWindow = true;
 			process.StartInfo.RedirectStandardOutput = true;
