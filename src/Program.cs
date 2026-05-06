@@ -146,6 +146,7 @@ string _BashTool(BinaryData functionArguments)
 		string command = obj["command"].ToString();
 
 		using (Process process = new()) {
+			process.StartInfo.FileName = "cmd.exe";
 			process.StartInfo.Arguments = command;
 			process.StartInfo.UseShellExecute = false;
 			process.StartInfo.CreateNoWindow = true;
