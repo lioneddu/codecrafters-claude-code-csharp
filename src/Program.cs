@@ -146,8 +146,8 @@ string _BashTool(BinaryData functionArguments)
 		string command = obj["command"].ToString();
 		
 		using (Process process = new()) {
-			process.StartInfo.WorkingDirectory = @"C:\Program Files\Git\git-bash.exe";
-			process.StartInfo.FileName = "cmd.exe";
+			process.StartInfo.WorkingDirectory = @"C:\Program Files\Git\";
+			process.StartInfo.FileName = "git-bash.exe";
 			process.StartInfo.Arguments = command;
 			process.StartInfo.UseShellExecute = false;
 			process.StartInfo.CreateNoWindow = true;
