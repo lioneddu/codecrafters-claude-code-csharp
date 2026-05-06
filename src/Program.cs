@@ -144,9 +144,9 @@ string _BashTool(BinaryData functionArguments)
 	if (functionArguments != null) {
 		var obj = JsonNode.Parse(functionArguments).AsObject();
 		string command = obj["command"].ToString();
-
+		
 		using (Process process = new()) {
-			process.StartInfo.WorkingDirectory = @"C:\Windows\System32";
+			process.StartInfo.WorkingDirectory = @"C:\Program Files\Git\git-bash.exe";
 			process.StartInfo.FileName = "cmd.exe";
 			process.StartInfo.Arguments = command;
 			process.StartInfo.UseShellExecute = false;
