@@ -54,13 +54,12 @@ ChatCompletion response = client.CompleteChat(
 );
 
 if(response.ToolCalls.Count > 0) {
-    Console.WriteLine("ToolCalls");
     foreach (var call in response.ToolCalls) {
-		Console.WriteLine("ToolCalls call: " + call);
 		if (call != null && call.FunctionName.Equals("Read") && call.FunctionArguments != null) {
-			Console.WriteLine("Read");
 			var obj = JsonNode.Parse(call?.FunctionArguments).AsObject();
-            Console.WriteLine(obj["properties"]);
+            string filePath = obj["file_path"].ToString();
+            string fileContent = File.ReadAllText(filePath);
+            Console.WriteLine(fileContent);
         }
     }
 }
