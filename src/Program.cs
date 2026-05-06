@@ -146,12 +146,13 @@ string _BashTool(BinaryData functionArguments)
 		string command = obj["command"].ToString();
 		
 		using (Process process = new()) {
-			process.StartInfo.WorkingDirectory = @"C:\Program Files\Git";
-			process.StartInfo.FileName = "git-bash.exe";
-			process.StartInfo.Arguments = command;
+			process.StartInfo.WorkingDirectory = @"C:\Windows\System32";
+			process.StartInfo.FileName = "cmd.exe";
+			process.StartInfo.Arguments = $"/C {command}";
 			process.StartInfo.UseShellExecute = false;
 			process.StartInfo.CreateNoWindow = true;
 			process.StartInfo.RedirectStandardOutput = true;
+			process.StartInfo.RedirectStandardError = true;
 			process.Start();
 
 			// Synchronously read the standard output of the spawned process.
